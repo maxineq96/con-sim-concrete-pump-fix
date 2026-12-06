@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Machine-specific settings (GameDir). Copy Local.props.example to Local.props. -->
+  <Import Project="Local.props" Condition="Exists('Local.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>FixConcretePumps</AssemblyName>
+    <RootNamespace>FixConcretePumps</RootNamespace>
+    <Product>Fix Concrete Pumps</Product>
+    <Version>0.1.5</Version>
+    <BepInExPluginGuid>consim.fixconcretepumps</BepInExPluginGuid>
+    <BepInExPluginName>Fix Concrete Pumps</BepInExPluginName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
+    <!-- BepInEx generates these on the first game start after installing it. -->
+    <InteropDir Condition="'$(InteropDir)' == ''">$(GameDir)/BepInEx/interop</InteropDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.793" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(InteropDir)/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Wb.Core.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Wb.GameScripts.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '' And '$(InteropDir)' == '/BepInEx/interop'" Text="GameDir is not set. Copy Local.props.example to Local.props and set the game folder." />
+    <Error Condition="!Exists('$(InteropDir)/Wb.GameScripts.dll')" Text="Interop assemblies not found in $(InteropDir). Install BepInEx 6 IL2CPP and start the game once." />
+  </Target>
+
+  <!-- Optional: copy the built plugin straight into the game's plugin folder. -->
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <MakeDir Directories="$(GameDir)/BepInEx/plugins/FixConcretePumps" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)/BepInEx/plugins/FixConcretePumps" />
+  </Target>
+
+</Project>

@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Folder that contains ConSim.exe (local path or mounted network share). -->
+    <GameDir>C:\Program Files (x86)\Steam\steamapps\common\Construction Simulator</GameDir>
+    <!-- Set to true to copy the built DLL into BepInEx/plugins after every build. -->
+    <DeployToGame>false</DeployToGame>
+  </PropertyGroup>
+</Project>

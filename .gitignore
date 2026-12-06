@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+# local build settings (game path etc.)
+Directory.Build.props.user
+Local.props
