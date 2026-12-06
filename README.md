@@ -1,7 +1,12 @@
 # Fix Concrete Pumps
 
-A BepInEx 6 (IL2CPP) plugin for **Construction Simulator** (Steam app 1273400, tested build 1.0.0.4349) that fixes two problems with all truck-mounted concrete pumps
-(DAF CF430 / CIFA K53H, Scania P500 / Schwing S43 SX III, MAN TGS 41M5, Mack LR 41M5).
+A BepInEx 6 (IL2CPP) plugin for **Construction Simulator** (Steam app 1273400, game build 1.0.0.4349) that fixes
+two problems with the truck-mounted concrete pumps:
+
+- **Boom pumps:** DAF CF430 / CIFA K53H, Scania P500 / Schwing S43 SX III, MAN TGS 41M5, Mack LR 41M5
+  (both fixes)
+- **Mixer pumps (Fahrmischerbetonpumpen):** DAF CF430 MK25H, Scania P500 FBP24 (hose fix only; their arms
+  each have their own control and don't drift)
 
 ## What it fixes
 
@@ -38,19 +43,21 @@ Vanilla only releases the end hose when certain arms are past fixed unfold fract
 While the condition is false the hose stays up and you cannot pour, so low or close-in spots are unreachable.
 
 **Fix:** the hose drops whenever it is **clear of the truck**: its pivot is outside the truck body's footprint
-(plus a margin), or high enough above the truck that the hanging hose cannot touch it. It retracts again when
-you bring it back over or next to the truck, but only once its swing back up to the stowed position is free.
-The game retracts the hose with a spring drive. If the hose swung into the truck body or the ground,
-that drive would keep pushing and throw the very light boom sections up into the air. Until the swing is
-free, the hose simply stays hanging. The hose also stays stowed while the boom is folded: it only drops once arm 1 is lifted (more than 10 %)
-and at least one later arm is unfolded past 20 %. It retracts when arm 1 is lowered below 7 % or when all arms
-after arm 1 are folded below 15 % (again only once its swing is free). The usual fold order (arms 2 onwards
-first, with arm 1 still up) therefore stows the hose while it is high above the truck. In the folded transport position, the DAF K53H's hose pivot
-sits behind the truck and would otherwise count as clear.
+(plus a margin), or high enough above the truck that the hanging hose cannot touch it. In detail:
 
-The Scania FBP24 mixer pump freezes its hose hinge as soon as the hose is within 100° of stowed
-(all other pumps use 1°). The physics engine then corrects the remaining angle in a single step, and that
-throws the boom. The plugin caps this angle at 3°.
+- **Dropping:** only while the boom is unfolded, i.e. arm 1 is above 10 % and at least one later arm is above
+  20 %. In the folded transport position the DAF K53H's hose pivot sits behind the truck and would otherwise
+  count as clear.
+- **Retracting:** when you bring the hose back over or next to the truck, or when you fold the boom (arm 1
+  below 7 %, or all arms after arm 1 below 15 %). The usual fold order (arms 2 onwards first, arm 1 still up)
+  therefore stows the hose while it is high above the truck.
+- **Only when the swing is free:** the game retracts the hose with a spring drive. If the hose swung into the
+  truck body or the ground, that drive would keep pushing and throw the very light boom sections up into the
+  air. So the plugin first checks the hose's whole swing back to its stowed position. Until that path is free,
+  the hose simply stays hanging.
+- **Scania FBP24 mixer pump:** its hose hinge locks as soon as the hose is within 100° of stowed (all other
+  pumps use 1°). The physics engine then corrects the remaining angle in a single step, which throws the boom.
+  The plugin caps this angle at 3°.
 
 Vanilla gates for the mixer pumps, for reference: DAF MK25H arm 2 > 20 %, Scania FBP24 arm 3 > 15 %.
 
@@ -66,7 +73,7 @@ Vanilla gates for the mixer pumps, for reference: DAF MK25H arm 2 > 20 %, Scania
 4. **Required for this game:** open `BepInEx\config\BepInEx.cfg` and set `UnityLogListening = false`
    in the `[Logging]` section. (See *Why UnityLogListening must be off* below.)
 5. Copy `FixConcretePumps.dll` into `BepInEx\plugins\` (or extract the release zip into the game folder).
-6. Start the game. `BepInEx\LogOutput.log` should contain `Fix Concrete Pumps 0.1.6 loaded`.
+6. Start the game. `BepInEx\LogOutput.log` should contain `Fix Concrete Pumps 1.0.0 loaded`.
 
 ### Why UnityLogListening must be off
 
@@ -102,10 +109,20 @@ After the first start with the plugin: `BepInEx\config\consim.fixconcretepumps.c
 | Hose | MaxHoseLockAngle | 3 | A retracting hose is frozen once within this many degrees of stowed (the Scania FBP24 ships with 100°, which makes the boom jump) |
 | Debug | Log | false | Log arm-lock and hose decisions |
 
+## Tested
+
+Construction Simulator 1.0.0.4349 with BepInEx 6.0.0-be.793, single player:
+
+- **Arm lock:** DAF K53H, Scania S43, MAN 41M5. In every test, arm 3 stayed within 0.2 % of its target.
+- **Hose:** DAF K53H, Scania S43, MAN 41M5, DAF MK25H, Scania FBP24: dropping, retracting near the truck,
+  and stowing when folding for transport.
+- **Not tested in game:** the Mack LR 41M5. It uses the same pump body as the MAN TGS 41M5, so it should
+  behave the same.
+
 ## Multiplayer
 
 The fix runs on whoever is controlling (simulating) the pump. Other players see the result through the game's
-normal synchronisation.
+normal synchronisation. Multiplayer has not been tested.
 
 ## Building
 
@@ -125,3 +142,7 @@ Requirements: .NET SDK 6 or newer.
 - `WbConcretePouringComponent.AllExtendedBoomStatesReached` (prefix): replaced with the clearance test. The game
   calls it every frame to lock or release the hose (`WbHingeLockComponent`).
 - The truck footprint comes from the colliders on the rigidbody that the boom base joint connects to (`Driving`).
+
+## Changelog
+
+- **1.0.0:** first release.

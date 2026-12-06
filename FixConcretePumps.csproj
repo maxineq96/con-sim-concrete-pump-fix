@@ -8,7 +8,7 @@
     <AssemblyName>FixConcretePumps</AssemblyName>
     <RootNamespace>FixConcretePumps</RootNamespace>
     <Product>Fix Concrete Pumps</Product>
-    <Version>0.1.6</Version>
+    <Version>1.0.0</Version>
     <BepInExPluginGuid>consim.fixconcretepumps</BepInExPluginGuid>
     <BepInExPluginName>Fix Concrete Pumps</BepInExPluginName>
     <LangVersion>latest</LangVersion>
