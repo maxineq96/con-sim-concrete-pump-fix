@@ -42,8 +42,10 @@ While the condition is false the hose stays up and you cannot pour, so low or cl
 you bring it back over or next to the truck, but only once its swing back up to the stowed position is free.
 The game retracts the hose with a spring drive. If the hose swung into the truck body or the ground,
 that drive would keep pushing and throw the very light boom sections up into the air. Until the swing is
-free, the hose simply stays hanging. The hose also only drops once arm 1 is lifted (more than 10 %), and it retracts when arm 1 is lowered
-below 7 % (again only once its swing is free). In the folded transport position, the DAF K53H's hose pivot
+free, the hose simply stays hanging. The hose also stays stowed while the boom is folded: it only drops once arm 1 is lifted (more than 10 %)
+and at least one later arm is unfolded past 20 %. It retracts when arm 1 is lowered below 7 % or when all arms
+after arm 1 are folded below 15 % (again only once its swing is free). The usual fold order (arms 2 onwards
+first, with arm 1 still up) therefore stows the hose while it is high above the truck. In the folded transport position, the DAF K53H's hose pivot
 sits behind the truck and would otherwise count as clear.
 
 The Scania FBP24 mixer pump freezes its hose hinge as soon as the hose is within 100° of stowed
@@ -64,7 +66,7 @@ Vanilla gates for the mixer pumps, for reference: DAF MK25H arm 2 > 20 %, Scania
 4. **Required for this game:** open `BepInEx\config\BepInEx.cfg` and set `UnityLogListening = false`
    in the `[Logging]` section. (See *Why UnityLogListening must be off* below.)
 5. Copy `FixConcretePumps.dll` into `BepInEx\plugins\` (or extract the release zip into the game folder).
-6. Start the game. `BepInEx\LogOutput.log` should contain `Fix Concrete Pumps 0.1.5 loaded`.
+6. Start the game. `BepInEx\LogOutput.log` should contain `Fix Concrete Pumps 0.1.6 loaded`.
 
 ### Why UnityLogListening must be off
 
@@ -96,6 +98,7 @@ After the first start with the plugin: `BepInEx\config\consim.fixconcretepumps.c
 | Hose | ClearanceMargin | 0.75 | Extra distance (m) the hose pivot must keep from the truck |
 | Hose | HoseLengthOverride | 0 | Hose length (m) for the "above the truck" test; 0 = measure automatically |
 | Hose | MinMainArmUnfold | 0.1 | The hose only drops once arm 1 is unfolded this far (keeps it stowed when folded for transport) |
+| Hose | OuterArmsFoldedState | 0.15 | A hanging hose is stowed once every arm after arm 1 is folded below this |
 | Hose | MaxHoseLockAngle | 3 | A retracting hose is frozen once within this many degrees of stowed (the Scania FBP24 ships with 100°, which makes the boom jump) |
 | Debug | Log | false | Log arm-lock and hose decisions |
 

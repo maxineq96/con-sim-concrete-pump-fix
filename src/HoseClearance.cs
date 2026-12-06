@@ -37,6 +37,7 @@ internal static class HoseClearance
         public Transform HoseEnd;       // pouring point at the hose end
         public Transform TipBody;       // boom section the hose hangs from
         public WbMovementComponent MainArm; // arm 1
+        public List<WbMovementComponent> OuterArms = new(); // arm 2 .. tip
         public bool StowKnown;
         public Vector3 StowEndLocal;    // hose end when stowed, in TipBody space
         public string Name;
@@ -74,18 +75,24 @@ internal static class HoseClearance
             bool down;
             string decision;
             // Arm 1 (main arm) state; a small gap between the two thresholds avoids flip-flopping.
+            // Fold state: arm 1, and the most unfolded of arms 2..tip. Small gaps between the "drop" and
+            // "retract" thresholds avoid flip-flopping.
             float mainArm = info.MainArm != null ? info.MainArm.state : 1f;
+            float outer = OuterArmsMaxState(info);
             float minUnfold = Settings.MinMainArmUnfold.Value;
+            float outerFold = Settings.OuterArmsFoldedState.Value;
 
             if (info.Hose.isLocked)
             {
-                bool boomUnfolded = mainArm > minUnfold;
+                bool boomUnfolded = mainArm > minUnfold && outer > outerFold + 0.05f;
                 down = clear && boomUnfolded;
                 decision = down ? "clear of truck -> drop" : clear ? "stowed (boom folded)" : "stowed";
             }
             else
             {
-                bool boomFolding = mainArm < minUnfold - 0.03f;
+                // Typical fold: arms 2..tip are folded in first (with arm 1 still up, so the tip is high above the
+                // truck and the swing is free), then arm 1 is lowered onto its rest.
+                bool boomFolding = mainArm < minUnfold - 0.03f || outer < outerFold;
                 string reason = boomFolding ? "boom folding" : "near truck";
 
                 if (clear && !boomFolding)
@@ -167,6 +174,9 @@ internal static class HoseClearance
         info.HoseEnd = pc.raycastTransform != null ? pc.raycastTransform : pc.transform;
         info.TipBody = hoseJoint.connectedBody.transform;
         info.MainArm = mainArm;
+        var tipArm = hoseJoint.connectedBody.GetComponent<WbMovementComponent>();
+        for (var a = tipArm; a != null && (mainArm == null || a.Pointer != mainArm.Pointer); a = a.ParentComponent)
+            info.OuterArms.Add(a);
 
         // A huge lock angle freezes the hinge while the hose is still far from stowed; the physics engine then
         // corrects the whole error in one step and the light boom jumps. Let the spring finish the swing first.
@@ -300,6 +310,16 @@ internal static class HoseClearance
             len = Mathf.Max(len, Vector3.Distance(pivot, pc.raycastTransform.position));
 
         return Mathf.Clamp(len, 1f, 8f);
+    }
+
+    private static float OuterArmsMaxState(PumpInfo info)
+    {
+        if (info.OuterArms.Count == 0)
+            return 1f;
+        float max = 0f;
+        foreach (var a in info.OuterArms)
+            if (a != null) max = Mathf.Max(max, a.state);
+        return max;
     }
 
     /// <summary>While the hose sits locked in its stowed position, remember where its end is relative to the boom tip.</summary>

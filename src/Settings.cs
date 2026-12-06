@@ -25,6 +25,7 @@ internal static class Settings
     public static ConfigEntry<float> HoseLengthOverride;
     public static ConfigEntry<float> MinMainArmUnfold;
     public static ConfigEntry<float> MaxHoseLockAngle;
+    public static ConfigEntry<float> OuterArmsFoldedState;
 
     // Debug
     public static ConfigEntry<bool> DebugLog;
@@ -58,6 +59,10 @@ internal static class Settings
         MinMainArmUnfold = cfg.Bind("Hose", "MinMainArmUnfold", 0.1f,
             new ConfigDescription("The hose only drops once the main arm (arm 1) is unfolded at least this far (0..1). " +
                                   "Keeps it stowed in the folded transport position.",
+                new AcceptableValueRange<float>(0f, 1f)));
+        OuterArmsFoldedState = cfg.Bind("Hose", "OuterArmsFoldedState", 0.15f,
+            new ConfigDescription("When every arm after arm 1 is folded below this (0..1), a hanging hose is stowed. " +
+                                  "It drops again once one of them is unfolded 0.05 further.",
                 new AcceptableValueRange<float>(0f, 1f)));
         MaxHoseLockAngle = cfg.Bind("Hose", "MaxHoseLockAngle", 3f,
             new ConfigDescription("Retracting hoses are frozen in place once within this many degrees of their stowed angle. " +
